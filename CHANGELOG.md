@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1 — 2026-11-30
+
+- Build the examples, including the optional HTTP and Qt chapters, against Aria 3.4.1 and Mira 1.4.0. The TLS configuration uses OpenSSL 4.1.0 and ForgeRecipes 0.1.11.
+
 ## 0.2.0
 
 - Select the published Aria 3.2.0 and Mira 1.1.1 dependencies.

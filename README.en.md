@@ -8,8 +8,8 @@
 
 Every chapter ships a demo you can compile and run. The code in the articles and the code in the repository are the same code.
 
-[![Release](https://img.shields.io/badge/release-0.2.0-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases/tag/v0.2.0)
-[![Aria](https://img.shields.io/badge/Aria-3.1.1-blue.svg)](https://github.com/dqsjqian/Aria)
+[![Source version](https://img.shields.io/badge/version-0.2.1-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
+[![Aria](https://img.shields.io/badge/Aria-3.4.1-blue.svg)](https://github.com/dqsjqian/Aria)
 [![C++](https://img.shields.io/badge/C%2B%2B-23-lightgrey.svg)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
