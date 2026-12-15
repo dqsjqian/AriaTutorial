@@ -55,8 +55,7 @@ public:
         auto item = std::make_shared<Todo>(draft.get());
         todos.push_back(std::move(item));
         draft = "";                          // 添加完清空输入框
-        refresh_remaining();
-    }};
+    }, [this] { return can_add.get(); }};
 
     TodoViewModel() {
         // 列表本身不属于响应式图 (它是 ObservableList 而不是 Property),
@@ -111,8 +110,10 @@ int main() {
     MemoryView stats_label;
 
     engine.bind_text(vm.draft, input_view);
-    engine.bind_command(vm.add, add_button);            // 先绑命令 (会写一次 enabled)
-    engine.bind_enabled(vm.can_add, add_button);        // 再绑有效状态, 后者权威
+    engine.bind_command(vm.add, add_button);
+    add_button.user_click();
+    vm.add.execute();
+    if (vm.add.can_execute() || !vm.todos.empty()) return 1;
     engine.bind_text_projected(vm.remaining, stats_label, [](int n) {
         return "还剩 " + std::to_string(n) + " 项";
     });
@@ -219,8 +220,7 @@ Command<> add{[&] {
     auto item = std::make_shared<Todo>(draft.get());
     todos.push_back(std::move(item));
     draft = "";                          // clear the input
-    refresh_remaining();
-}};
+}, [this] { return can_add.get(); }};
 ```
 
 A single `draft = ""` accomplishes "clear the input". From the output:
@@ -268,25 +268,13 @@ Note also `todos_sub_ = todos.observe(...)` — the subscription is stored as a 
 
 ```cpp
 engine.bind_text(vm.draft, input_view);
-engine.bind_command(vm.add, add_button);            // command first
-engine.bind_enabled(vm.can_add, add_button);        // then the state
+engine.bind_command(vm.add, add_button);
 engine.bind_text_projected(vm.remaining, stats_label, [](int n) {
     return "还剩 " + std::to_string(n) + " 项";
 });
 ```
 
-Four lines, three widgets (input, button, label).
-
-### About the ordering of two of those lines
-
-```cpp
-engine.bind_command(vm.add, add_button);            // writes enabled once
-engine.bind_enabled(vm.can_add, add_button);        // this one wins
-```
-
-As Chapter 14 noted, `bind_command` also writes the widget's `enabled`, and **the later binding decides the final value**. Binding the command first and `can_add` second means the button's availability is governed by `can_add`.
-
-The output confirms the ordering took effect:
+Three bindings for three widgets. The `add` command checks `can_add` itself and `bind_command` mirrors that decision on the button. Neither a simulated click nor a direct `execute()` can add an empty item. The output shows the transitions:
 
 ```text
 初始状态      添加可点击 = false      ← can_add is false (empty draft)
@@ -310,7 +298,6 @@ BindingEngine engine{adapter};
 
 engine.bind_text(vm.draft, adapter->view_for(line_edit));
 engine.bind_command(vm.add, adapter->view_for(add_button));
-engine.bind_enabled(vm.can_add, adapter->view_for(add_button));
 engine.bind_text_projected(vm.remaining, adapter->view_for(stats_label),
     [](int n) { return QString("还剩 %1 项").arg(n).toStdString(); });
 ```
@@ -327,7 +314,6 @@ auto& stats  = http->register_view("stats",    "text");
 
 engine.bind_text(vm.draft, input);
 engine.bind_command(vm.add, button);
-engine.bind_enabled(vm.can_add, button);
 engine.bind_text_projected(vm.remaining, stats, [](int n) {
     return "还剩 " + std::to_string(n) + " 项";
 });
@@ -360,7 +346,7 @@ That is itself a lesson worth keeping: **Aria's core API surface is small, and y
 - 🧱 A complete application = a few `Property`s + one `ObservableList` + one or two `Computed`s + one or two `Command`s;
 - 🔗 One action can trigger several knock-on effects, **with no per-effect code**;
 - ⚠️ `ObservableList` is not in the reactive graph; statistics derived from a list update a `Property` from an `observe` callback;
-- 🔌 The UI side is a dozen binding lines; the order of `bind_command` and `bind_enabled` decides the final `enabled`;
+- 🔌 The command predicate guards direct calls and clicks; `bind_command` also controls the button state;
 - 🌍 Switching platforms changes only the adapter construction and `view_for` / `register_view` — **the ViewModel is untouched**.
 
 ---

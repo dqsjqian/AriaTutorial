@@ -69,7 +69,7 @@ int main() {
     int ticks = 0;
 
     Effect ticker{[&] {
-        counter.get();
+        (void)counter.get();
         ++ticks;
     }};
 
@@ -171,7 +171,7 @@ The difference from `Computed` is that `Effect` **has no return value**. It prod
 
 ```cpp
 Effect ticker{[&] {
-    counter.get();
+    (void)counter.get();
     ++ticks;
 }};
 ```

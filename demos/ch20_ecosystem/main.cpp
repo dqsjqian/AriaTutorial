@@ -40,8 +40,7 @@ public:
         auto item = std::make_shared<Todo>(draft.get());
         todos.push_back(std::move(item));
         draft = "";                          // 添加完清空输入框
-        refresh_remaining();
-    }};
+    }, [this] { return can_add.get(); }};
 
     TodoViewModel() {
         // 列表本身不属于响应式图 (它是 ObservableList 而不是 Property),
@@ -96,8 +95,10 @@ int main() {
     MemoryView stats_label;
 
     engine.bind_text(vm.draft, input_view);
-    engine.bind_command(vm.add, add_button);            // 先绑命令 (会写一次 enabled)
-    engine.bind_enabled(vm.can_add, add_button);        // 再绑有效状态, 后者权威
+    engine.bind_command(vm.add, add_button);            // can_execute 同时约束按钮和命令
+    add_button.user_click();
+    vm.add.execute();
+    if (vm.add.can_execute() || !vm.todos.empty()) return 1;
     engine.bind_text_projected(vm.remaining, stats_label, [](int n) {
         return "还剩 " + std::to_string(n) + " 项";
     });

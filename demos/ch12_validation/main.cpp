@@ -7,6 +7,7 @@
 #include "aria/aria.hpp"
 
 #include <iostream>
+#include <utility>
 #include <string>
 #include <vector>
 
@@ -18,7 +19,12 @@ int main() {
     Validator<std::string> name_v{name, "user.name"};
 
     name_v.must([](const std::string& s) { return !s.empty(); }, "不能为空", "not_empty")
-          .must([](const std::string& s) { return s.size() <= 8; }, "最多 8 个字符", "max_len")
+          .must([](const std::string& s) {
+              // 对有效 UTF-8 数码点，而非字节或字形簇。
+              int count = 0;
+              for (char c : s) if ((static_cast<unsigned char>(c) & 0xc0u) != 0x80u && ++count > 8) return false;
+              return true;
+          }, "最多 8 个字符", "max_len")
           .should([](const std::string& s) { return s != "admin"; }, "不建议使用 admin", "avoid_admin");
 
     auto print_name = [&] {
@@ -75,8 +81,14 @@ int main() {
     Property<std::string> password{"aria2026"};
     Property<std::string> confirm{"aria2027"};
 
-    Validator<std::string> confirm_v{confirm, "form.confirm"};
-    confirm_v.must([&](const std::string& s) { return s == password.get(); },
+    // 验证器只订阅自己的输入。显式把两个字段汇入同一输入。
+    using Credentials = std::pair<std::string, std::string>;
+    Property<Credentials> pair{Credentials{password.get(), confirm.get()}};
+    auto update = [&](const std::string&) { pair.set(Credentials{password.get(), confirm.get()}); };
+    auto password_sub = password.on_changed(update);
+    auto confirmation_sub = confirm.on_changed(update);
+    Validator<Credentials> confirm_v{pair, "form.confirm"};
+    confirm_v.must([](const Credentials& fields) { return fields.first == fields.second; },
                    "两次输入的密码不一致", "match");
 
     auto print_confirm = [&] {
@@ -96,6 +108,7 @@ int main() {
 
     std::cout << "   confirm 改成 \"aria2026\"\n";
     confirm = "aria2026";
-
-    return 0;
+    if (!confirm_v.state().get().valid) return 1;
+    password = "aria2028";
+    return confirm_v.state().get().valid ? 1 : 0;
 }

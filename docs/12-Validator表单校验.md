@@ -22,6 +22,7 @@ Aria 的 `Validator` 把校验结果本身做成了**响应式状态** —— �
 #include "aria/aria.hpp"
 
 #include <iostream>
+#include <utility>
 #include <string>
 #include <vector>
 
@@ -33,7 +34,9 @@ int main() {
     Validator<std::string> name_v{name, "user.name"};
 
     name_v.must([](const std::string& s) { return !s.empty(); }, "不能为空", "not_empty")
-          .must([](const std::string& s) { return s.size() <= 8; }, "最多 8 个字符", "max_len")
+          .must([](const std::string& s) { int n = 0;
+              for (char c : s) if ((static_cast<unsigned char>(c) & 0xc0u) != 0x80u && ++n > 8) return false;
+              return true; }, "最多 8 个字符", "max_len")
           .should([](const std::string& s) { return s != "admin"; }, "不建议使用 admin", "avoid_admin");
 
     auto print_name = [&] {
@@ -90,8 +93,13 @@ int main() {
     Property<std::string> password{"aria2026"};
     Property<std::string> confirm{"aria2027"};
 
-    Validator<std::string> confirm_v{confirm, "form.confirm"};
-    confirm_v.must([&](const std::string& s) { return s == password.get(); },
+    using Credentials = std::pair<std::string, std::string>;
+    Property<Credentials> pair{Credentials{password.get(), confirm.get()}};
+    auto update = [&](const std::string&) { pair.set(Credentials{password.get(), confirm.get()}); };
+    auto password_sub = password.on_changed(update);
+    auto confirmation_sub = confirm.on_changed(update);
+    Validator<Credentials> confirm_v{pair, "form.confirm"};
+    confirm_v.must([](const Credentials& fields) { return fields.first == fields.second; },
                    "两次输入的密码不一致", "match");
 
     auto print_confirm = [&] {
@@ -111,8 +119,9 @@ int main() {
 
     std::cout << "   confirm 改成 \"aria2026\"\n";
     confirm = "aria2026";
-
-    return 0;
+    if (!confirm_v.state().get().valid) return 1;
+    password = "aria2028";
+    return confirm_v.state().get().valid ? 1 : 0;
 }
 ```
 
@@ -145,6 +154,7 @@ int main() {
    password = "aria2026", confirm = "aria2027"  ->  两次输入的密码不一致
    confirm 改成 "aria2026"
    password = "aria2026", confirm = "aria2026"  ->  通过
+   password = "aria2028", confirm = "aria2026"  ->  两次输入的密码不一致
 ```
 
 ---
@@ -153,7 +163,9 @@ int main() {
 
 ```cpp
 name_v.must([](const std::string& s) { return !s.empty(); }, "不能为空", "not_empty")
-      .must([](const std::string& s) { return s.size() <= 8; }, "最多 8 个字符", "max_len")
+      .must([](const std::string& s) { int n = 0;
+              for (char c : s) if ((static_cast<unsigned char>(c) & 0xc0u) != 0x80u && ++n > 8) return false;
+              return true; }, "最多 8 个字符", "max_len")
       .should([](const std::string& s) { return s != "admin"; }, "不建议使用 admin", "avoid_admin");
 ```
 
@@ -258,26 +270,29 @@ user_v.end_pending(std::vector<std::string>{"该用户名已被占用"});  // �
 
 ---
 
-## 5️⃣ 跨字段校验：谓词里读另一个字段
+## 5️⃣ 跨字段校验：显式订阅两个字段
 
 ```cpp
-confirm_v.must([&](const std::string& s) { return s == password.get(); },
+using Credentials = std::pair<std::string, std::string>;
+Property<Credentials> pair{Credentials{password.get(), confirm.get()}};
+auto update = [&](const std::string&) { pair.set(Credentials{password.get(), confirm.get()}); };
+auto password_sub = password.on_changed(update);
+auto confirmation_sub = confirm.on_changed(update);
+Validator<Credentials> confirm_v{pair, "form.confirm"};
+confirm_v.must([](const Credentials& fields) { return fields.first == fields.second; },
                "两次输入的密码不一致", "match");
 ```
 
-注意 `s` 是**本字段的值**（`confirm`），而 `password` 是从外部捕获进来读的。看输出：
+`Validator` 订阅传入的属性。这里只要任意一个字段变化，就重新组装这对值。看输出：
 
 ```text
    password = "aria2026", confirm = "aria2027"  ->  两次输入的密码不一致
    confirm 改成 "aria2026"
    password = "aria2026", confirm = "aria2026"  ->  通过
+   password = "aria2028", confirm = "aria2026"  ->  两次输入的密码不一致
 ```
 
-一句话就能表达"两个字段必须相等"。
-
-> ⚠️ 一个细节：谓词里读 `password.get()` 会**建立依赖**。所以当 `password` 变化时，这个校验也会失效重算 —— 这通常正是你想要的行为（密码改了，确认密码的校验结论当然要重算）。
->
-> 反过来说，如果你**不希望**某个读取参与追踪，用第 5 章的 `reactive::untracked`。
+最后只改密码，不改确认框，也应重新出现不一致提示。仅在 `Validator` 的谓词中读 `password.get()` 并不会自动订阅密码变化。保留两个订阅，才能让任一字段的编辑触发校验。
 
 ---
 
@@ -311,7 +326,7 @@ if (state.touched && !state.valid) {
 - 📦 `ValidationResult` 轻量（`valid` + `errors`），`ValidationState` 全量（另含 `pending` / `touched` / `dirty` / `warnings`）；
 - 🏷️ 给规则起 id，就能用 `has_error_with_rule()` / `errors_for()` 精确定位；
 - ⏳ `begin_pending()` / `end_pending()` 把异步校验纳入同一套状态；
-- 🔗 跨字段校验就是"在谓词里读另一个 `Property`"，依赖会自动建立。
+- 🔗 跨字段规则应显式订阅每个输入，并验证只改其中一个字段时的结果。
 
 ---
 

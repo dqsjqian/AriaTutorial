@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 — 2026-12-15
+
+- Align the English and Chinese walkthroughs with the executable examples for batching, validation, cancellation and application composition (chapters 5, 12, 17 and 20).
+- Build the examples against Aria 3.4.2 and Mira 1.5.0.
+
 ## 0.2.1 — 2026-11-30
 
 - Build the examples, including the optional HTTP and Qt chapters, against Aria 3.4.1 and Mira 1.4.0. The TLS configuration uses OpenSSL 4.1.0 and ForgeRecipes 0.1.11.

@@ -26,7 +26,8 @@ This chapter also documents one **boundary you must respect** — it crashed a p
 #include "aria/async/task.hpp"
 #include "aria/async/when_all.hpp"
 
-#include <atomic>
+#include <future>
+#include <stdexcept>
 #include <chrono>
 #include <iostream>
 #include <thread>
@@ -46,61 +47,44 @@ Task<int> square_on_pool(ThreadPoolExecutor& pool, int x, int delay_ms) {
     co_return x * x;
 }
 
-/// 轮询等待一个原子标志, 模拟真实程序里的主循环。
-static void wait_for(const std::atomic<bool>& flag) {
-    while (!flag.load()) {
-        std::this_thread::sleep_for(std::chrono::milliseconds{2});
-    }
+Task<void> deliver(Task<int> task, std::promise<int> result) {
+    try { result.set_value(co_await std::move(task)); }
+    catch (...) { result.set_exception(std::current_exception()); }
 }
 
-int main() {
+static int wait_for(Task<int> task) {
+    std::promise<int> result;
+    auto done = result.get_future();
+    deliver(std::move(task), std::move(result)).start_detached();
+    if (done.wait_for(std::chrono::seconds(10)) != std::future_status::ready)
+        throw std::runtime_error("task timed out");
+    return done.get();
+}
+
+int main() try {
     std::cout << "== 1. 同步任务体: blocking_get 直接取结果 ==\n";
     std::cout << "   square(7) = " << square(7).blocking_get() << '\n';
 
     std::cout << "\n== 2. 真异步: start_detached + 自己等 ==\n";
     ThreadPoolExecutor pool{4};
 
-    std::atomic<int>  single{0};
-    std::atomic<bool> single_done{false};
-
-    // NOTE: never reference-capture [&] in a coroutine lambda. The closure
-    // dies at the end of the statement while the coroutine frame outlives it;
-    // resuming then reads through a dangling reference (UB — crashes under
-    // GCC -O2, merely happens to work under clang). Pass state as reference
-    // parameters instead: the references are copied into the coroutine frame
-    // and point at main's stack, whose lifetime main guarantees.
-    auto one = [](std::atomic<int>& out, std::atomic<bool>& done,
-                  ThreadPoolExecutor& pool) -> Task<void> {
-        out = co_await square_on_pool(pool, 9, 10);
-        done = true;
-    }(single, single_done, pool);
-    std::move(one).start_detached();
-
-    wait_for(single_done);
-    std::cout << "   square_on_pool(9) = " << single.load() << '\n';
+    const int single = wait_for(square_on_pool(pool, 9, 10));
+    std::cout << "   square_on_pool(9) = " << single << '\n';
 
     std::cout << "\n== 3. when_all: 三个子任务一起等 ==\n";
-    std::atomic<int>  total{0};
-    std::atomic<bool> parallel_done{false};
-
     const auto started = std::chrono::steady_clock::now();
-
-    auto parallel = [](std::atomic<int>& out, std::atomic<bool>& done,
-                       ThreadPoolExecutor& pool) -> Task<void> {
+    auto parallel = [](ThreadPoolExecutor& executor) -> Task<int> {
         auto [a, b, c] = co_await when_all(
-            square_on_pool(pool, 1, 60),
-            square_on_pool(pool, 2, 60),
-            square_on_pool(pool, 3, 60));
-        out = a + b + c;
-        done = true;
-    }(total, parallel_done, pool);
-    std::move(parallel).start_detached();
-
-    wait_for(parallel_done);
+            square_on_pool(executor, 1, 60),
+            square_on_pool(executor, 2, 60),
+            square_on_pool(executor, 3, 60));
+        co_return a + b + c;
+    };
+    const int total = wait_for(parallel(pool));
     const auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now() - started).count();
 
-    std::cout << "   1^2 + 2^2 + 3^2 = " << total.load() << '\n';
+    std::cout << "   1^2 + 2^2 + 3^2 = " << total << '\n';
     std::cout << "   三个各睡 60ms 的任务, 实测总耗时 " << elapsed
               << "ms (并发执行; 串行的话约 180ms)\n";
 
@@ -134,10 +118,10 @@ int main() {
     parent.cancel();
     std::cout << "   父令牌取消后 = " << (parent.token().is_cancelled() ? "true" : "false") << '\n';
 
-    // 给线程池一点时间收尾, 再让它析构。
-    std::this_thread::sleep_for(std::chrono::milliseconds{50});
-
-    return 0;
+    return (single == 81 && total == 14) ? 0 : 1;
+} catch (const std::exception& e) {
+    std::cerr << "异步任务失败: " << e.what() << '\n';
+    return 1;
 }
 ```
 
@@ -196,17 +180,10 @@ The reason is not hard to follow: `blocking_get()` means "run this coroutine to 
 Blocks 2 and 3 use the second form:
 
 ```cpp
-auto one = [](std::atomic<int>& out, std::atomic<bool>& done,
-              ThreadPoolExecutor& pool) -> Task<void> {
-    out = co_await square_on_pool(pool, 9, 10);
-    done = true;                         // completion signal
-}(single, single_done, pool);
-std::move(one).start_detached();        // start without awaiting
-
-wait_for(single_done);                  // poll in the main loop
+const int single = wait_for(square_on_pool(pool, 9, 10));
 ```
 
-`wait_for` simply checks a flag every 2 ms — standing in for a real program's main loop. In a GUI program that loop is the event loop; on a server it is the host dispatch loop.
+`deliver` owns the promise and delivers either the result or an exception. `wait_for` waits up to ten seconds and `future::get()` rethrows any task exception. This is a console example: do not block a GUI event loop. Timing out does not cancel work, so the executor must still outlive the task.
 
 ---
 

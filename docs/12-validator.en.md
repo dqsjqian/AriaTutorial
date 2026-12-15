@@ -22,6 +22,7 @@ Aria's `Validator` turns the validation result itself into **reactive state** �
 #include "aria/aria.hpp"
 
 #include <iostream>
+#include <utility>
 #include <string>
 #include <vector>
 
@@ -33,7 +34,9 @@ int main() {
     Validator<std::string> name_v{name, "user.name"};
 
     name_v.must([](const std::string& s) { return !s.empty(); }, "不能为空", "not_empty")
-          .must([](const std::string& s) { return s.size() <= 8; }, "最多 8 个字符", "max_len")
+          .must([](const std::string& s) { int n = 0;
+              for (char c : s) if ((static_cast<unsigned char>(c) & 0xc0u) != 0x80u && ++n > 8) return false;
+              return true; }, "最多 8 个字符", "max_len")
           .should([](const std::string& s) { return s != "admin"; }, "不建议使用 admin", "avoid_admin");
 
     auto print_name = [&] {
@@ -90,8 +93,13 @@ int main() {
     Property<std::string> password{"aria2026"};
     Property<std::string> confirm{"aria2027"};
 
-    Validator<std::string> confirm_v{confirm, "form.confirm"};
-    confirm_v.must([&](const std::string& s) { return s == password.get(); },
+    using Credentials = std::pair<std::string, std::string>;
+    Property<Credentials> pair{Credentials{password.get(), confirm.get()}};
+    auto update = [&](const std::string&) { pair.set(Credentials{password.get(), confirm.get()}); };
+    auto password_sub = password.on_changed(update);
+    auto confirmation_sub = confirm.on_changed(update);
+    Validator<Credentials> confirm_v{pair, "form.confirm"};
+    confirm_v.must([](const Credentials& fields) { return fields.first == fields.second; },
                    "两次输入的密码不一致", "match");
 
     auto print_confirm = [&] {
@@ -111,8 +119,9 @@ int main() {
 
     std::cout << "   confirm 改成 \"aria2026\"\n";
     confirm = "aria2026";
-
-    return 0;
+    if (!confirm_v.state().get().valid) return 1;
+    password = "aria2028";
+    return confirm_v.state().get().valid ? 1 : 0;
 }
 ```
 
@@ -145,6 +154,7 @@ int main() {
    password = "aria2026", confirm = "aria2027"  ->  两次输入的密码不一致
    confirm 改成 "aria2026"
    password = "aria2026", confirm = "aria2026"  ->  通过
+   password = "aria2028", confirm = "aria2026"  ->  两次输入的密码不一致
 ```
 
 ---
@@ -248,24 +258,29 @@ The payoff: **the UI needs no `isChecking` flag of its own.** "Checking" and "ha
 
 ---
 
-## 5️⃣ Cross-field validation: read another field in the predicate
+## 5️⃣ Cross-field validation: subscribe to both fields
 
 ```cpp
-confirm_v.must([&](const std::string& s) { return s == password.get(); },
+using Credentials = std::pair<std::string, std::string>;
+Property<Credentials> pair{Credentials{password.get(), confirm.get()}};
+auto update = [&](const std::string&) { pair.set(Credentials{password.get(), confirm.get()}); };
+auto password_sub = password.on_changed(update);
+auto confirmation_sub = confirm.on_changed(update);
+Validator<Credentials> confirm_v{pair, "form.confirm"};
+confirm_v.must([](const Credentials& fields) { return fields.first == fields.second; },
                "两次输入的密码不一致", "match");
 ```
 
-`s` is **this field's value** (`confirm`), while `password` is captured from outside. Output:
+`Validator` observes the input property. Both subscriptions refresh the pair. Output:
 
 ```text
    password = "aria2026", confirm = "aria2027"  ->  两次输入的密码不一致
    confirm 改成 "aria2026"
    password = "aria2026", confirm = "aria2026"  ->  通过
+   password = "aria2028", confirm = "aria2026"  ->  两次输入的密码不一致
 ```
 
-One line expresses "these two fields must be equal".
-
-> ⚠️ A detail: reading `password.get()` inside the predicate **registers a dependency**, so when `password` changes this validation invalidates and re-runs — usually exactly what you want (changing the password should re-evaluate the confirmation). If you do *not* want that read tracked, use `reactive::untracked` from Chapter 5.
+The last edit changes only the password. Reading `password.get()` inside a `Validator` predicate does not subscribe to password changes. Keep both subscriptions alive so that either edit revalidates the pair.
 
 ---
 
@@ -299,7 +314,7 @@ Until the user has actually engaged with the field, a failing rule stays hidden.
 - 📦 `ValidationResult` is lightweight (`valid` + `errors`); `ValidationState` is the full record;
 - 🏷️ Give rules ids to locate failures with `has_error_with_rule()` / `errors_for()`;
 - ⏳ `begin_pending()` / `end_pending()` fold async validation into the same state;
-- 🔗 Cross-field validation is "read another `Property` in the predicate" — the dependency is tracked automatically.
+- 🔗 Subscribe to both inputs for cross-field validation and test edits to each input separately.
 
 ---
 
