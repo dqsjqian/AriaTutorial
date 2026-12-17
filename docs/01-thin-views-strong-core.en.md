@@ -1,4 +1,6 @@
-# Why Another C++ MVVM Framework
+# Thin Views, Strong Core: Write the Rules Once
+
+**Give everyone the power to build software of their own.** A bill splitter needs one rule for what each person owes. A phone can have a stepper and a desktop a text field. Neither should own the calculation. That is where Aria starts.
 
 ![Chapter 1 figure: Left: sync code grows with the number of platforms. Right: Aria splits out one layer, so a new platform costs one adapter.](../images/ch01-why-aria.en.svg)
 
@@ -74,7 +76,7 @@ Aria does one thing:
 
 It cuts the app in two:
 
-- 🧠 **ViewModel** — an ordinary C++ class. No framework base class, no macros, no code generator. It has no idea what is driving it;
+- 🧠 **Feature** — an ordinary C++ class. No framework base class, no macros, no code generator. It has no idea what is driving it;
 - 🎨 **View** — the platform's native widgets. Qt still uses Designer, iOS still uses Storyboard, web still uses HTML;
 - 🔌 **`BindingEngine`** sits between them and only knows one interface: `IViewAdapter`.
 
@@ -87,7 +89,7 @@ It cuts the app in two:
 Here is that bill-splitting app. It only depends on `aria::core` and runs from the command line:
 
 ```cpp
-// ch01: 同一份 ViewModel 驱动五个平台, 而它自己不依赖任何 UI。
+// ch01: 同一份 Feature 驱动五个平台, 而它自己不依赖任何 UI。
 // 这里用命令行验证这件事: 只改数据, 派生值自动重算。
 #include "aria/aria.hpp"
 
@@ -97,7 +99,7 @@ Here is that bill-splitting app. It only depends on `aria::core` and runs from t
 using namespace aria;
 
 // 这一段就是"业务逻辑"。它不知道自己是跑在 Qt、iOS、Android 还是浏览器里。
-struct BillViewModel {
+struct BillFeature {
     Property<double> bill{100.0};  // 账单总额
     Property<int>    people{2};    // 参与人数
 
@@ -106,7 +108,7 @@ struct BillViewModel {
 };
 
 int main() {
-    BillViewModel vm;
+    BillFeature vm;
 
     // bind: 先立刻用当前值调一次, 之后每次变化再调一次
     auto sub = vm.per_person.bind([](double v) {
@@ -147,13 +149,13 @@ Three things happened, and **the framework did all of them** ✨
 2. 🚫 **The two assignments inside `batch` produced one push, not two.** Without `batch`, the UI would flash `1200/2 = 600` before settling on `150`.
 3. 🔇 **An unchanged result pushes nothing.** That is the default — writing an equal value is silently dropped.
 
-`BillViewModel` is a plain struct. It can be unit-tested with no UI involved, and it **does not get rewritten** just because it now has to run on an iPhone.
+`BillFeature` is a plain struct. It can be unit-tested with no UI involved, and it **does not get rewritten** just because it now has to run on an iPhone.
 
 ---
 
-## 🌍 Five platforms, one ViewModel
+## 🌍 Five platforms, one Feature
 
-Look at the wiring on each platform. They are nearly identical, and that `BillViewModel` **did not change a single character**.
+Look at the wiring on each platform. They are nearly identical, and that `BillFeature` **did not change a single character**.
 
 **🖥️ Qt6 / Windows / macOS / Linux**
 
@@ -161,7 +163,7 @@ Look at the wiring on each platform. They are nearly identical, and that `BillVi
 auto adapter = std::make_shared<aria::adapters::qt6::QtAdapter>();
 aria::binding::BindingEngine engine{adapter};
 
-BillViewModel vm;
+BillFeature vm;
 aria::adapters::qt6::QtView label_view{real_label};   // wraps the QLabel from Designer
 engine.bind_text_projected(vm.per_person, label_view,
     [](double v) { return std::format("¥{:.2f}", v); });

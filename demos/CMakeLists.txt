@@ -1,12 +1,13 @@
-# 每个 demo 对应教程的一章，只依赖 Aria 的公开库（纯 C++，无 UI 依赖）
-#
-# aria_add_demo(<name> [额外链接库...])
-# 头文件搜索路径包含 demos/ 本身, 方便共用 common/ 下的辅助代码。
-
+# aria_add_demo(<name> [公开组件...])，默认使用 aria::runtime。
+# binding 和各适配器已传递依赖 runtime，不要在它们之前重复链接静态库。
 function(aria_add_demo name)
   add_executable(${name} ${name}/main.cpp)
   target_include_directories(${name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-  target_link_libraries(${name} PRIVATE aria::core aria::async aria::runtime ${ARGN})
+  if(ARGC EQUAL 1)
+    target_link_libraries(${name} PRIVATE aria::runtime)
+  else()
+    target_link_libraries(${name} PRIVATE ${ARGN})
+  endif()
   set(aria_tutorial_demo_targets ${aria_tutorial_demo_targets} ${name} PARENT_SCOPE)
   if(BUILD_TESTING)
     if(name MATCHES "^ch15_(qt6|http)$")

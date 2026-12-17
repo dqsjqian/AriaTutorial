@@ -1,31 +1,31 @@
-<div align="center">
+<h1 align="center"><img src="images/readme-hero.svg" width="100%" alt="AriaTutorial · 从会自动更新的分账程序开始，用 20 章可运行的示例学会状态、集合、异步和跨端界面。"></h1>
 
-# AriaTutorial
+<p align="center"><strong>从会自动更新的分账程序开始，用 20 章可运行的示例学会状态、集合、异步和跨端界面。</strong></p>
 
-[依赖更新完整指南](docs/dependencies.md) — 版本固定、选择性更新、离线、回退与提交步骤。
+[English](README.en.md)　·　[快速开始](#guide-quick-start)　·　[章节目录](#guide-chapters)　·　[人物簿实战](#guide-character-book)　·　[依赖与回退](docs/dependencies.md)
 
-**Aria 从入门到精通 · 20 篇中文教程 + 可运行 demo**
-
-每章一个独立可跑的 demo，正文代码与仓库代码同源，照着敲就能跑通。
-
-[![源码版本](https://img.shields.io/badge/version-0.2.2-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
-[![Aria](https://img.shields.io/badge/Aria-3.4.2-blue.svg)](https://github.com/dqsjqian/Aria)
+[![源码版本](https://img.shields.io/badge/version-0.3.0-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
+[![Aria](https://img.shields.io/badge/Aria-3.5.0-blue.svg)](https://github.com/dqsjqian/Aria)
 [![C++](https://img.shields.io/badge/C%2B%2B-23-lightgrey.svg)](#环境要求)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-<img src="images/ch01-why-aria.zh.svg" alt="同一份业务逻辑，两种接法：左边同步代码随平台数增长，右边 Aria 只拆一层" width="100%">
-
-</div>
-
----
-
 ## 这是什么
 
-[Aria](https://github.com/dqsjqian/Aria) 是为工业级跨平台软件而生的现代 C++ MVVM 框架，将响应式状态、异步协程与跨端绑定统一为独立于 UI 工具包的架构。ViewModel 是纯 C++ 类，无需继承框架基类、编写宏或运行代码生成器；一套业务核心驱动多端原生界面。
+**让每个人都有能力创造属于自己的软件。** [Aria](https://github.com/dqsjqian/Aria) 让业务规则在 C++23 内核中只写一次。终端、自动化任务和原生界面都能使用它。先让程序离开界面也能工作，再为不同的人选择交互方式。
 
 这套教程带你掌握这份设计的优雅与工程实力：从一次状态更新，到异步取消、集合增量更新和平台适配，把可维护的跨端架构落实到代码。
 
 这套教程按「入门 → 响应式核心 → 集合与表单 → 架构与适配 → 精通」五个阶段展开，共 20 章。每一章都配一个可以编译、可以运行、可以看到输出的最小 demo —— 教程里贴的每一段输出都是这些程序真实打印出来的。
+
+<a id="guide-character-book"></a>
+
+## 实战：同一份内核，两个入口
+
+[人物簿](examples/character_book) 用 `aria::core` 实现人物资料、同名区分、搜索、门派与标签筛选。CLI 无需图形环境；桌面版只增加 Qt 控件和绑定。存储、迁移和文件冲突处理都在应用里，不进 Aria 或 Mira。
+
+从示例目录用 `python build.py` 构建并测试 CLI；加 `--desktop` 验证 Qt 版，加 `--package` 打包。仓库模式用 `--prefix` 分别指定 Aria 3.5.0 和 nlohmann_json 3.12.0 的安装前缀；独立源码包附带两者的固定源码。桌面版还需 Qt 6.4+，3.5.0 已包含编辑回写修复。试验时让两端都指定 `--file 试验.json`，不要用原稿。
+
+<a id="guide-quick-start"></a>
 
 ## 快速开始
 
@@ -47,11 +47,13 @@ Python 入口持有配置、编译、测试和部署所需的消费锁。手工�
 
 默认构建 19 个示例；`--all-demos --test` 构建 Qt6 与 HTTP 在内的 21 个示例。`--aria-prefix <prefix>` 可消费锁定精确版本的既有 SDK，与 `--aria-root` 互斥。
 
+<a id="guide-chapters"></a>
+
 ## 章节目录
 
 | # | 章节 | demo | 正文 |
 |---|---|------|------|
-| 01 | 为什么再造一个 C++ MVVM 框架 | `ch01_bill` | [中文](docs/01-为什么再造一个C++MVVM框架.md) · [English](docs/01-why-another-cpp-mvvm-framework.en.md) |
+| 01 | 轻界面，强内核：业务规则只写一次 | `ch01_bill` | [中文](docs/01-轻界面强内核.md) · [English](docs/01-thin-views-strong-core.en.md) |
 | 02 | 十分钟跑起第一个响应式程序 | `ch02_hello` | [中文](docs/02-十分钟跑起第一个响应式程序.md) · [English](docs/02-first-reactive-program-in-ten-minutes.en.md) |
 | 03 | Property 精讲：读写、追踪与等值门 | `ch03_property` | [中文](docs/03-Property精讲-读写追踪与等值门.md) · [English](docs/03-property-in-depth.en.md) |
 | 04 | Computed 的魔法：自动依赖追踪 | `ch04_computed` | [中文](docs/04-Computed的魔法-自动依赖追踪.md) · [English](docs/04-computed-dependency-tracking.en.md) |
@@ -102,8 +104,8 @@ AriaTutorial/
 │   ├── ch15_http/main.cpp      # 需要 Aria HTTP 模块
 │   └── ch20_ecosystem/main.cpp
 ├── docs/                       # 教程正文，全文中英双版本（40 篇）
-│   ├── 01-为什么再造一个C++MVVM框架.md
-│   ├── 01-why-another-cpp-mvvm-framework.en.md
+│   ├── 01-轻界面强内核.md
+│   ├── 01-thin-views-strong-core.en.md
 │   └── ...                     # 中文用中文文件名，英文版一律 ASCII 名 + .en.md
 ├── images/                     # 每章一张配图（SVG 矢量，中英各一版），可编辑、可 diff
 │   ├── ch01-why-aria.zh.svg
@@ -115,6 +117,8 @@ AriaTutorial/
 ```
 
 ## 正文里的图
+
+<img src="images/ch01-why-aria.zh.svg" alt="同一份业务逻辑，两种接法：左边同步代码随平台数增长，右边 Aria 只拆一层" width="100%">
 
 每一章正文的标题下方都有一张配图，画的是那一章最核心的那件事 —— 数据流、依赖图、状态机或时间线。
 

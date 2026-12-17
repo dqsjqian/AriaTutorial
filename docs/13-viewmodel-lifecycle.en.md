@@ -30,7 +30,13 @@ That differs from `Property` / `Computed` (in `aria::`), because a ViewModel is 
 //
 // ViewModel 在 aria::binding 命名空间, 不是 aria:: 下的。
 #include "aria/aria.hpp"
-#include "aria/binding/view_model.hpp"
+#if __has_include(<aria/binding/feature.hpp>)
+#include <aria/binding/feature.hpp>
+using CounterBase = aria::binding::Feature;
+#else
+#include <aria/binding/view_model.hpp>
+using CounterBase = aria::binding::ViewModel;
+#endif
 
 #include <iostream>
 #include <memory>
@@ -38,7 +44,7 @@ That differs from `Property` / `Computed` (in `aria::`), because a ViewModel is 
 using namespace aria;
 using namespace aria::binding;
 
-class CounterVm : public ViewModel {
+class CounterVm : public CounterBase {
 public:
     Property<int> count{0};
     int           activate_count   = 0;

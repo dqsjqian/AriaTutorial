@@ -257,7 +257,7 @@ There is a real benefit to this design in UI code: `Subscription` is normally st
 
 ---
 
-**Previous chapter** 👈 [Chapter 1 — Why Another C++ MVVM Framework](01-why-another-cpp-mvvm-framework.en.md)
+**Previous chapter** 👈 [Chapter 1 — Thin Views, Strong Core](01-thin-views-strong-core.en.md)
 **Next chapter** 👉 [Chapter 3 — Property in Depth: Reading, Tracking, and the Equality Gate](03-property-in-depth.en.md)
 
 > 📂 Code from `demos/ch02_hello/main.cpp`. Output is the program's real stdout on Windows / MSVC 19.51.

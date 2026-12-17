@@ -1,33 +1,31 @@
-<div align="center">
+<h1 align="center"><img src="images/readme-hero.svg" width="100%" alt="AriaTutorial · 20 chapters. Runnable examples."></h1>
 
-# AriaTutorial
+<p align="center"><strong>Start with a bill splitter. Explore state, collections, async work and native views in 20 runnable chapters.</strong></p>
 
-[Complete dependency update guide](docs/dependency-updates.en.md) — Version pins, selective updates, offline use, rollback and commit steps.
+[简体中文](README.md)　·　[Quick start](#guide-quick-start)　·　[Chapters](#guide-chapters)　·　[Character book](#guide-character-book)　·　[Dependencies](docs/dependency-updates.en.md)
 
-**Aria from Beginner to Expert · 20 chapters with runnable demos**
-
-Every chapter ships a demo you can compile and run. The code in the articles and the code in the repository are the same code.
-
-[![Source version](https://img.shields.io/badge/version-0.2.2-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
-[![Aria](https://img.shields.io/badge/Aria-3.4.2-blue.svg)](https://github.com/dqsjqian/Aria)
+[![Source version](https://img.shields.io/badge/version-0.3.0-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
+[![Aria](https://img.shields.io/badge/Aria-3.5.0-blue.svg)](https://github.com/dqsjqian/Aria)
 [![C++](https://img.shields.io/badge/C%2B%2B-23-lightgrey.svg)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-<img src="images/ch01-why-aria.en.svg" alt="One piece of logic, two ways to wire it: sync code grows with the platform count on the left, Aria splits out one layer on the right" width="100%">
-
-[简体中文](README.md) | English
-
-</div>
-
----
-
 ## What this is
 
-[Aria](https://github.com/dqsjqian/Aria) is a modern C++ MVVM framework for industrial-grade cross-platform software, unifying reactive state, asynchronous coroutines, and binding independently of UI toolkits. A ViewModel is a plain C++ class, with no required framework base class, macros, or code generator. One business core drives native UIs across platforms.
+**Give everyone the power to build software of their own.** With [Aria](https://github.com/dqsjqian/Aria), write application rules once in C++23. Run them from a terminal or an automated job, then connect a platform UI only when you need one.
 
 This tutorial puts that architectural elegance and engineering discipline into practice: from state updates to asynchronous cancellation, incremental collections, and platform adapters, you build maintainable cross-platform software in code.
 
 This tutorial series runs through five stages — fundamentals, reactive core, collections and forms, architecture and adapters, mastery — in 20 chapters. Each chapter comes with a minimal demo that compiles, runs, and prints something. Every output block you see in the articles is real stdout from those programs.
+
+<a id="guide-character-book"></a>
+
+## One core, two hosts
+
+[Character book](examples/character_book) shares identity, search, tags, persistence, upgrades and conflict handling between a headless `aria::core` CLI and an optional Qt desktop host. All domain code stays in the example.
+
+From that directory run `python build.py` for the CLI, add `--desktop` for Qt and `--package` for deployment. Use repeated `--prefix` arguments for Aria 3.5.0 and nlohmann_json 3.12.0 installations, or use the standalone export with both source archives. Desktop builds also need Qt 6.4+; Aria 3.5.0 includes the Qt edit-echo fix. Use `--file trial.json` on both hosts to try it without touching real data.
+
+<a id="guide-quick-start"></a>
 
 ## Quick start
 
@@ -49,13 +47,15 @@ The Python entry holds reader leases through configure, build, tests and deploym
 
 The default builds 19 demos. `--all-demos --test` includes the Qt6 and HTTP demos (21 total). `--aria-prefix <prefix>` consumes an existing SDK at the exact locked version and is mutually exclusive with `--aria-root`.
 
+<a id="guide-chapters"></a>
+
 ## Chapters
 
 All articles are available in Chinese and English.
 
 | # | Chapter | demo | Text |
 |---|---|------|------|
-| 01 | Why another C++ MVVM framework | `ch01_bill` | [中文](docs/01-为什么再造一个C++MVVM框架.md) · [English](docs/01-why-another-cpp-mvvm-framework.en.md) |
+| 01 | Thin views, strong core: write the rules once | `ch01_bill` | [中文](docs/01-轻界面强内核.md) · [English](docs/01-thin-views-strong-core.en.md) |
 | 02 | First reactive program in ten minutes | `ch02_hello` | [中文](docs/02-十分钟跑起第一个响应式程序.md) · [English](docs/02-first-reactive-program-in-ten-minutes.en.md) |
 | 03 | Property in depth: reading, tracking, the equality gate | `ch03_property` | [中文](docs/03-Property精讲-读写追踪与等值门.md) · [English](docs/03-property-in-depth.en.md) |
 | 04 | The magic of Computed: automatic dependency tracking | `ch04_computed` | [中文](docs/04-Computed的魔法-自动依赖追踪.md) · [English](docs/04-computed-dependency-tracking.en.md) |
@@ -106,8 +106,8 @@ AriaTutorial/
 │   ├── ch15_http/main.cpp      # needs Aria's HTTP module
 │   └── ch20_ecosystem/main.cpp
 ├── docs/                       # articles, Chinese and English versions (40 files)
-│   ├── 01-为什么再造一个C++MVVM框架.md
-│   ├── 01-why-another-cpp-mvvm-framework.en.md
+│   ├── 01-轻界面强内核.md
+│   ├── 01-thin-views-strong-core.en.md
 │   └── ...                     # Chinese docs keep Chinese names; English docs are ASCII + .en.md
 ├── images/                     # one SVG figure per chapter, one per language
 │   ├── ch01-why-aria.zh.svg
@@ -119,6 +119,8 @@ AriaTutorial/
 ```
 
 ## The figures
+
+<img src="images/ch01-why-aria.en.svg" alt="One piece of logic, two ways to wire it: sync code grows with the platform count on the left, Aria splits out one layer on the right" width="100%">
 
 Every chapter opens with one figure that draws the single idea that chapter is about -- a data flow, a dependency graph, a state machine, or a timeline.
 

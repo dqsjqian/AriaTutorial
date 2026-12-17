@@ -1,4 +1,4 @@
-// ch01: 同一份 ViewModel 驱动五个平台, 而它自己不依赖任何 UI。
+// ch01: 同一份 Feature 驱动五个平台, 而它自己不依赖任何 UI。
 // 这里用命令行验证这件事: 只改数据, 派生值自动重算。
 #include "aria/aria.hpp"
 
@@ -8,7 +8,7 @@
 using namespace aria;
 
 // 这一段就是"业务逻辑"。它不知道自己是跑在 Qt、iOS、Android 还是浏览器里。
-struct BillViewModel {
+struct BillFeature {
     Property<double> bill{100.0};  // 账单总额
     Property<int>    people{2};    // 参与人数
 
@@ -17,7 +17,7 @@ struct BillViewModel {
 };
 
 int main() {
-    BillViewModel vm;
+    BillFeature vm;
 
     // bind: 先立刻用当前值调一次, 之后每次变化再调一次
     auto sub = vm.per_person.bind([](double v) {

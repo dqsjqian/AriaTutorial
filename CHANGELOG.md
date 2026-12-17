@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-17
+
+- Add Character Book, a command-line app and an optional Qt desktop app sharing the same C++ logic and persistent data.
+- Introduce shared business rules in chapter 1 and demonstrate the `Feature` lifecycle with an older SDK fallback in chapter 13. Update both languages.
+- Use Aria 3.5.0 in the dependency lock and CI, and link each demo through its required component.
+
 ## 0.2.2 — 2026-12-15
 
 - Align the English and Chinese walkthroughs with the executable examples for batching, validation, cancellation and application composition (chapters 5, 12, 17 and 20).
