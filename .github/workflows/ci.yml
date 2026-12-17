@@ -46,7 +46,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: dqsjqian/Aria
-          ref: 12a3f2f771fc8ec9271dcf8838d3b0b0743a690b
+          ref: d5dc7746b16ccf3f5f46d4954d3913377f541810
           path: build/aria-candidate
           persist-credentials: false
 
@@ -93,7 +93,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: dqsjqian/Aria
-          ref: 12a3f2f771fc8ec9271dcf8838d3b0b0743a690b
+          ref: d5dc7746b16ccf3f5f46d4954d3913377f541810
           path: build/aria-candidate
           persist-credentials: false
       - name: Install shared dependency tooling

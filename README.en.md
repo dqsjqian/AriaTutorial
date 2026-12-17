@@ -4,7 +4,7 @@
 
 [简体中文](README.md)　·　[Quick start](#guide-quick-start)　·　[Chapters](#guide-chapters)　·　[Character book](#guide-character-book)　·　[Dependencies](docs/dependency-updates.en.md)
 
-[![Source version](https://img.shields.io/badge/version-0.3.0-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
+[![Source version](https://img.shields.io/badge/version-0.3.1-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
 [![Aria](https://img.shields.io/badge/Aria-3.5.0-blue.svg)](https://github.com/dqsjqian/Aria)
 [![C++](https://img.shields.io/badge/C%2B%2B-23-lightgrey.svg)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)

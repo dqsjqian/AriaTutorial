@@ -4,7 +4,7 @@
 
 [English](README.en.md)　·　[快速开始](#guide-quick-start)　·　[章节目录](#guide-chapters)　·　[人物簿实战](#guide-character-book)　·　[依赖与回退](docs/dependencies.md)
 
-[![源码版本](https://img.shields.io/badge/version-0.3.0-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
+[![源码版本](https://img.shields.io/badge/version-0.3.1-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
 [![Aria](https://img.shields.io/badge/Aria-3.5.0-blue.svg)](https://github.com/dqsjqian/Aria)
 [![C++](https://img.shields.io/badge/C%2B%2B-23-lightgrey.svg)](#环境要求)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 — 2026-12-17
+
+- Use the refreshed Aria 3.5.0 release in local builds and CI. Chapter 15 now uses the matching Mira 1.6.0 dependency through the Aria HTTP adapter.
+
 ## 0.3.0 — 2026-12-17
 
 - Add Character Book, a command-line app and an optional Qt desktop app sharing the same C++ logic and persistent data.
