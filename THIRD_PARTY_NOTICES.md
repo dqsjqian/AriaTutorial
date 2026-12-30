@@ -11,29 +11,29 @@ See the [dependency guide](docs/dependencies.md) and
 
 | Component | Current source resolution | License | Use |
 |---|---|---|---|
-| [Aria](https://github.com/dqsjqian/Aria) | 3.5.0 | MIT | Framework used by the demos. |
-| [Mira](https://github.com/dqsjqian/Mira) | 1.6.0 | MIT | Optional HTTP chapter through Aria. |
+| [Aria](https://github.com/dqsjqian/Aria) | 3.5.1 | MIT | Framework used by the demos. |
+| [Mira](https://github.com/dqsjqian/Mira) | 1.7.0 | MIT | Optional HTTP chapter through Aria. |
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.12.0 | MIT | Optional HTTP adapter's compiled JSON implementation. |
-| [OpenSSL](https://github.com/openssl/openssl) | 4.1.0 | Apache-2.0 | Optional HTTP/TLS configuration; bundled source builds use static libraries. |
+| [OpenSSL](https://github.com/openssl/openssl) | 4.1.1 | Apache-2.0 | Optional HTTP/TLS configuration; bundled source builds use static libraries. |
 | [Qt Core, Gui and Widgets](https://doc.qt.io/qt-6/licensing.html) | Selected installed Qt 6 SDK | LGPL-3.0-only, with GPL/commercial alternatives as specified upstream | Optional Qt chapter and platform plugins. |
 | [doctest](https://github.com/doctest/doctest) | 2.5.3 | MIT; embedded portions under Boost-1.0 | Available for Aria tests; embedded Aria tests are disabled in the tutorial build. |
 
 The default tutorial build leaves the Qt and HTTP chapters disabled. A shared
 resolution entry alone does not mean its library is present in every demo.
 
-Aria's [LICENSE](https://github.com/dqsjqian/Aria/blob/v3.5.0/LICENSE)
+Aria's [LICENSE](https://github.com/dqsjqian/Aria/blob/v3.5.1/LICENSE)
 and third-party notices apply to the selected framework. Mira's
-[LICENSE](https://github.com/dqsjqian/Mira/blob/v1.6.0/LICENSE)
+[LICENSE](https://github.com/dqsjqian/Mira/blob/v1.7.0/LICENSE)
 credits Copyright (c) 2026 dqsjqian. nlohmann/json's
 [LICENSE.MIT](https://github.com/nlohmann/json/blob/55f93686c01528224f448c19128836e7df245f72/LICENSE.MIT)
 credits Copyright (c) 2013–2025 Niels Lohmann, with additional MIT attributions
 for Evan Nemerson (2016–2021, Hedley), Florian Loitsch (2009, `to_chars`),
 Björn Hoehrmann (2008–2009), and The Abseil Authors (2018).
-Mira 1.6.0 supplies its own third-party inventory; the HTTP integration keeps
-WebSocket, HTTP/2 and HTTP/3 disabled, so their zlib/ng-series dependencies are
+Mira 1.7.0 supplies its own third-party inventory; the HTTP integration does
+not link WebSocket, HTTP/2 or HTTP/3, so their zlib/ng-series dependencies are
 not included. TLS continues to use OpenSSL.
 OpenSSL's
-[LICENSE.txt](https://github.com/openssl/openssl/blob/2f4e3a5fec05394068cfa7379890ab552483a8a6/LICENSE.txt)
+[LICENSE.txt](https://github.com/openssl/openssl/blob/e6d19b7ea82019f3b12f1dc6c291e4d7bda36e39/LICENSE.txt)
 contains Apache-2.0; the selected source archive has no separate `NOTICE` file.
 Its bundled Text::Template 1.56 is a build-only tool under GPL-1.0-or-later or
 Artistic-1.0 and is not linked into the demos.

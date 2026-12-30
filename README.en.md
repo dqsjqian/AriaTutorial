@@ -4,8 +4,8 @@
 
 [简体中文](README.md)　·　[Quick start](#guide-quick-start)　·　[Chapters](#guide-chapters)　·　[Character book](#guide-character-book)　·　[Dependencies](docs/dependency-updates.en.md)
 
-[![Source version](https://img.shields.io/badge/version-0.3.1-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
-[![Aria](https://img.shields.io/badge/Aria-3.5.0-blue.svg)](https://github.com/dqsjqian/Aria)
+[![Source version](https://img.shields.io/badge/version-0.3.2-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
+[![Aria](https://img.shields.io/badge/Aria-3.5.1-blue.svg)](https://github.com/dqsjqian/Aria)
 [![C++](https://img.shields.io/badge/C%2B%2B-23-lightgrey.svg)](#requirements)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -23,7 +23,7 @@ This tutorial series runs through five stages — fundamentals, reactive core, c
 
 [Character book](examples/character_book) shares identity, search, tags, persistence, upgrades and conflict handling between a headless `aria::core` CLI and an optional Qt desktop host. All domain code stays in the example.
 
-From that directory run `python build.py` for the CLI, add `--desktop` for Qt and `--package` for deployment. Use repeated `--prefix` arguments for Aria 3.5.0 and nlohmann_json 3.12.0 installations, or use the standalone export with both source archives. Desktop builds also need Qt 6.4+; Aria 3.5.0 includes the Qt edit-echo fix. Use `--file trial.json` on both hosts to try it without touching real data.
+From that directory run `python build.py` for the CLI, add `--desktop` for Qt and `--package` for deployment. Use repeated `--prefix` arguments for Aria 3.5.1 and nlohmann_json 3.12.0 installations, or use the standalone export with both source archives. Desktop builds also need Qt 6.4+; Aria 3.5.0 includes the Qt edit-echo fix. Use `--file trial.json` on both hosts to try it without touching real data.
 
 <a id="guide-quick-start"></a>
 

@@ -4,8 +4,8 @@
 
 [English](README.en.md)　·　[快速开始](#guide-quick-start)　·　[章节目录](#guide-chapters)　·　[人物簿实战](#guide-character-book)　·　[依赖与回退](docs/dependencies.md)
 
-[![源码版本](https://img.shields.io/badge/version-0.3.1-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
-[![Aria](https://img.shields.io/badge/Aria-3.5.0-blue.svg)](https://github.com/dqsjqian/Aria)
+[![源码版本](https://img.shields.io/badge/version-0.3.2-blue.svg)](https://github.com/dqsjqian/AriaTutorial/releases)
+[![Aria](https://img.shields.io/badge/Aria-3.5.1-blue.svg)](https://github.com/dqsjqian/Aria)
 [![C++](https://img.shields.io/badge/C%2B%2B-23-lightgrey.svg)](#环境要求)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
@@ -23,7 +23,7 @@
 
 [人物簿](examples/character_book) 用 `aria::core` 实现人物资料、同名区分、搜索、门派与标签筛选。CLI 无需图形环境；桌面版只增加 Qt 控件和绑定。存储、迁移和文件冲突处理都在应用里，不进 Aria 或 Mira。
 
-从示例目录用 `python build.py` 构建并测试 CLI；加 `--desktop` 验证 Qt 版，加 `--package` 打包。仓库模式用 `--prefix` 分别指定 Aria 3.5.0 和 nlohmann_json 3.12.0 的安装前缀；独立源码包附带两者的固定源码。桌面版还需 Qt 6.4+，3.5.0 已包含编辑回写修复。试验时让两端都指定 `--file 试验.json`，不要用原稿。
+从示例目录用 `python build.py` 构建并测试 CLI；加 `--desktop` 验证 Qt 版，加 `--package` 打包。仓库模式用 `--prefix` 分别指定 Aria 3.5.1 和 nlohmann_json 3.12.0 的安装前缀；独立源码包附带两者的固定源码。桌面版还需 Qt 6.4+，3.5.0 已包含编辑回写修复。试验时让两端都指定 `--file 试验.json`，不要用原稿。
 
 <a id="guide-quick-start"></a>
 

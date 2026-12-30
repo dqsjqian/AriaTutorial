@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2 — 2026-12-30
+
+- Build the examples with Aria 3.5.1 and Mira 1.7.0. A matching prebuilt package is downloaded, so the first build no longer compiles the libraries.
+- Update OpenSSL to 4.1.1 for the TLS configuration of chapter 15.
+
 ## 0.3.1 — 2026-12-17
 
 - Use the refreshed Aria 3.5.0 release in local builds and CI. Chapter 15 now uses the matching Mira 1.6.0 dependency through the Aria HTTP adapter.
